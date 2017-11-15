@@ -13,7 +13,7 @@ subprojects {
 }
 ```
 
-Next, go to the build.gradle file located in the core module and add the following dependencies: 
+Next, go to the `build.gradle` file located in the core module and add the following dependencies: 
 
 ```
 dependencies {
@@ -26,7 +26,7 @@ dependencies {
 
 Now, check if all the gradle dependencies have been recovered (Idea -> View -> Window Tool -> Gradle -> Force refresh all linked Gradle projects)
 
-All that remains is to initialize imgui. To do this, go to your game class and add at the end of the create method:  
+All that remains is to initialize imgui. To do this, go to your game class and add at the end of the `create` method:  
 
 ```kotlin
 /* We are constrained to use the reflection because libGDX does not allow for the moment (upcoming change) any other method to access the windowHandle variable required by GlfwWindow. */
@@ -36,7 +36,7 @@ val handle = (Gdx.graphics as Lwjgl3Graphics).window.let {
 LwjglGL3.init(GlfwWindow(handle), false)
 ```
 
-In the render method: 
+In the `render` method: 
 
 
 ```kotlin
@@ -48,7 +48,7 @@ ImGui.text("Hi")
 ImGui.render()
 ```
 
-Finally, do not forget to dispose imgui in the dispose method:
+Finally, do not forget to dispose imgui in the `dispose` method:
 
 ```kotlin
 LwjglGL3.shutdown()
