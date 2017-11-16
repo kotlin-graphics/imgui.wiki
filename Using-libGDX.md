@@ -1,3 +1,5 @@
+# Setup
+
 First of all, we need to use the LWJGL3 backend in our project to be able to use imgui. To do this, I recommend using [gdx-setup by czyzby](https://github.com/czyzby/gdx-setup) which allows you to easily add LWJGL3 to your new project. 
 
 Once the project is imported in your favorite IDE, go to the build.gradle file located in the root of your project. Then add the following repositories in the subprojects block:
@@ -55,3 +57,13 @@ LwjglGL3.shutdown()
 ```
 
 That's all!
+
+# Using imgui image with libGDX texture
+
+In order to use image and imageButton from imgui, we need to recover the ID handle from our texture in order to be able to pass it to imgui.
+
+To retrieve this handle, just call the getTextureObjectHandle method of our texture and pass the result to imgui for the userTextureId as for example:
+
+```kotlin
+ImGui.image(texture.textureObjectHandle, Vec2(imageWidth, imageHeight))
+```
