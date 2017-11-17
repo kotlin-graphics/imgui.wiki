@@ -62,7 +62,7 @@ That's all!
 
 In order to use image and imageButton from imgui, we need to recover the ID handle from our texture in order to be able to pass it to imgui.
 
-To retrieve this handle, just call the getTextureObjectHandle method of our texture and pass the result to imgui for the userTextureId as for example:
+To retrieve this handle, just call the `getTextureObjectHandle` method of our texture and pass the result to imgui for the `userTextureId` as for example:
 
 ```kotlin
 ImGui.image(texture.textureObjectHandle, Vec2(imageWidth, imageHeight))
