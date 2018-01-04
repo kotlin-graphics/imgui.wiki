@@ -31,15 +31,10 @@ Now, check if all the gradle dependencies have been recovered (Idea -> View -> W
 All that remains is to initialize imgui. To do this, go to your game class and add at the end of the `create` method:  
 
 ```kotlin
-/* We are constrained to use the reflection because libGDX does not allow for the moment (upcoming change) any other method to access the windowHandle variable required by GlfwWindow. */
-val handle = (Gdx.graphics as Lwjgl3Graphics).window.let {
-    it::class.java.getDeclaredField("windowHandle").apply { isAccessible = true }.getLong(it)
-}
-LwjglGL3.init(GlfwWindow(handle), false)
+LwjglGL3.init(GlfwWindow((Gdx.graphics as Lwjgl3Graphics).window.windowHandle), false)
 ```
 
 In the `render` method: 
-
 
 ```kotlin
 super.render()
