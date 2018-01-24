@@ -65,7 +65,7 @@ ImGui.image(texture.textureObjectHandle, Vec2(imageWidth, imageHeight))
 
 # Input callbacks
 
-To be able to use imgui inputs with libGDX, you must first create an InputProcessor or a InputAdapter in order to send the various callback to imgui.
+To be able to use imgui inputs with libGDX, you must first create an InputProcessor or an InputAdapter in order to send the various callback to imgui.
 
 Here is an example of the implementation : 
 
