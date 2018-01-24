@@ -62,3 +62,69 @@ To retrieve this handle, just call the `getTextureObjectHandle` method of our te
 ```kotlin
 ImGui.image(texture.textureObjectHandle, Vec2(imageWidth, imageHeight))
 ```
+
+# Input callbacks
+
+To be able to use imgui inputs with libGDX, you must first create an InputProcessor or a InputAdapter in order to send the various callback to imgui.
+
+Here is an example of the implementation : 
+
+```kotlin
+class ImGuiInputProcessor : InputAdapter() {
+    override fun keyTyped(character: Char): Boolean {
+        LwjglGL3.charCallback(character.toInt())
+        return false
+    }
+    override fun scrolled(amount: Int): Boolean {
+        LwjglGL3.scrollCallback(Vec2d(0, -amount))
+        return false
+    }
+
+    override fun touchUp(screenX: Int, screenY: Int, pointer: Int, button: Int): Boolean {
+        LwjglGL3.mouseButtonCallback(button, GLFW.GLFW_PRESS, 0)
+        return false
+    }
+
+    override fun keyUp(keycode: Int): Boolean {
+        fun sendKeyRelease(key: Int) {
+            LwjglGL3.keyCallback(key, 0, GLFW.GLFW_RELEASE, 0)
+        }
+
+        when(keycode) {
+            Input.Keys.BACKSPACE -> sendKeyRelease(GLFW.GLFW_KEY_BACKSPACE)
+            Input.Keys.CONTROL_LEFT, Input.Keys.CONTROL_RIGHT -> sendKeyRelease(GLFW.GLFW_KEY_LEFT_CONTROL)
+            Input.Keys.ALT_LEFT, Input.Keys.ALT_RIGHT -> sendKeyRelease(GLFW.GLFW_KEY_LEFT_ALT)
+            Input.Keys.SHIFT_LEFT, Input.Keys.SHIFT_RIGHT -> sendKeyRelease(GLFW.GLFW_KEY_LEFT_SHIFT)
+            Input.Keys.BACKSLASH -> sendKeyRelease(GLFW.GLFW_KEY_BACKSLASH)
+        }
+        return false
+    }
+
+    override fun keyDown(keycode: Int): Boolean {
+        fun sendKeyPressed(key: Int) {
+            LwjglGL3.keyCallback(key, 0, GLFW.GLFW_PRESS, 0)
+        }
+
+        when(keycode) {
+            Input.Keys.BACKSPACE -> sendKeyPressed(GLFW.GLFW_KEY_BACKSPACE)
+            Input.Keys.BACKSLASH -> sendKeyPressed(GLFW.GLFW_KEY_BACKSLASH)
+            Input.Keys.CONTROL_LEFT, Input.Keys.CONTROL_RIGHT -> sendKeyPressed(GLFW.GLFW_KEY_LEFT_CONTROL)
+            Input.Keys.ALT_LEFT, Input.Keys.ALT_RIGHT -> sendKeyPressed(GLFW.GLFW_KEY_LEFT_ALT)
+            Input.Keys.SHIFT_LEFT, Input.Keys.SHIFT_RIGHT -> sendKeyPressed(GLFW.GLFW_KEY_LEFT_SHIFT)
+        }
+        return false
+    }
+}
+```
+
+Then, add this input processor in libGDX :
+
+```kotlin
+Gdx.input.inputProcessor = ImGuiInputProcessor()
+```
+
+Or with a multiplexer to be able to use it with a stage :
+
+```kotlin
+Gdx.input.inputProcessor = InputMultiplexer(stage, ImGuiInputProcessor())
+```
