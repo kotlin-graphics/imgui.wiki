@@ -75,8 +75,8 @@ class ImGuiInputProcessor : InputAdapter() {
 
     init {
         gdxGLFWKeyMap[Input.Keys.TAB] = GLFW.GLFW_KEY_TAB
-        gdxGLFWKeyMap[Input.Keys.LEFT] = GLFW.GLFW_KEY_LEFT
 
+        gdxGLFWKeyMap[Input.Keys.LEFT] = GLFW.GLFW_KEY_LEFT
         gdxGLFWKeyMap[Input.Keys.RIGHT] = GLFW.GLFW_KEY_RIGHT
         gdxGLFWKeyMap[Input.Keys.UP] = GLFW.GLFW_KEY_UP
         gdxGLFWKeyMap[Input.Keys.DOWN] = GLFW.GLFW_KEY_DOWN
