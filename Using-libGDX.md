@@ -28,7 +28,15 @@ dependencies {
 
 Now, check if all the gradle dependencies have been recovered (Idea -> View -> Window Tool -> Gradle -> Force refresh all linked Gradle projects)
 
-All that remains is to initialize imgui. To do this, go to your game class and add at the end of the `create` method:  
+All that remains is to initialize imgui. 
+
+First of all, you have to create a Context object and, for example, store it in your game class.
+
+```kotlin
+val ctx = Context()
+```
+
+Then, add at the end of the `create` method in your game class :  
 
 ```kotlin
 LwjglGL3.init(GlfwWindow((Gdx.graphics as Lwjgl3Graphics).window.windowHandle), false)
@@ -40,15 +48,22 @@ In the `render` method:
 super.render()
 Gdx.gl.glClearColor(0f, 0f, 0f, 1f)
 Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
+
 LwjglGL3.newFrame()
+
 ImGui.text("Hi")
+
 ImGui.render()
+
+if(ImGui.drawData != null)
+  LwjglGL3.renderDrawData(ImGui.drawData!!)
 ```
 
 Finally, do not forget to dispose imgui in the `dispose` method:
 
 ```kotlin
 LwjglGL3.shutdown()
+ctx.destroy()
 ```
 
 That's all!
