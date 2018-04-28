@@ -38,9 +38,12 @@ val ctx = Context()
 
 Then, add at the end of the `create` method in your game class :  
 
+> libgdx version `1.9.8` or higher is required or else `windowHandle` won't be accessible
+
 ```kotlin
 LwjglGL3.init(GlfwWindow((Gdx.graphics as Lwjgl3Graphics).window.windowHandle), false)
 ```
+
 
 In the `render` method: 
 
