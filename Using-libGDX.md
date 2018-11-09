@@ -1,75 +1,80 @@
 # Setup
+### 1. use LWJGL3 in libGDX
+LWJGL3 is required.
 
-First of all, we need to use the LWJGL3 backend in our project to be able to use imgui. To do this, I recommend using [gdx-setup by czyzby](https://github.com/czyzby/gdx-setup) which allows you to easily add LWJGL3 to your new project. 
+One can use [czyzby/gdx-setup](https://github.com/czyzby/gdx-setup) (an alternative libgdx setup program) to setup a libgdx project with LWJGL3 enabled without breaking a sweat.
+### 2. import ImGui
+Follow [Install](https://github.com/kotlin-graphics/imgui/wiki/Install) page and things should be fine 😛.
 
-Once the project is imported in your favorite IDE, go to the build.gradle file located in the root of your project. Then add the following repositories in the subprojects block:
- 
-```
+Note that projects built by [czyzby/gdx-setup](https://github.com/czyzby/gdx-setup) don't need to add any more LWJGL dependency explicitly.
+### 3. an example
+An example is given below, using Gradle, targeting Windows desktop, ImGui v1.63-beta-03, libGDX v1.9.8. (libGDX v1.9.8 is the minimal version, more detail at [this issue](https://github.com/kotlin-graphics/imgui/issues/4)) and the libGDX project is built using [czyzby/gdx-setup](https://github.com/czyzby/gdx-setup).
+* `build.gradle` at libgdx root
+```gradle
 subprojects {
-  ...
-  repositories {
+    repositories {
+        ...
+        maven { url "https://dl.bintray.com/kotlin/kotlin-dev" } // for Kotlin
+        maven { url 'https://jitpack.io' } // repository Jitpack for kotlin-graphics/imgui
+    }
+}
+```
+* `build.gradle` at core module
+```gradle
+ext {
     ...
-    maven { url 'https://jitpack.io' }
-    maven { url "https://dl.bintray.com/kotlin/kotlin-dev" } // Required since imgui uses version 1.2 of Kotlin
-  }
+    imguiVersion = "v1.63-beta-03"
 }
-```
-
-Next, go to the `build.gradle` file located in the core module and add the following dependencies: 
-
-```
 dependencies {
-  ...
-  compile "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
-  compile "com.github.kotlin-graphics:imgui:-SNAPSHOT"
+    ...
+    //ImGui
+    compile "com.github.kotlin-graphics:imgui:$imguiVersion"
+
+    //required for retrieving a handle within core module
+    compile "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
 }
-
 ```
+# Hello, world! (java)
+```java
+public class ImGuiExample extends ApplicationAdapter {
+    private GlfwWindow window;
+    private LwjglGlfw lwjglGlfw = LwjglGlfw.INSTANCE;
+    private ImplGL3 implGL3 = ImplGL3.INSTANCE;
+    private ImGui imGui = ImGui.INSTANCE;
+    private Context context;
 
-Now, check if all the gradle dependencies have been recovered (Idea -> View -> Window Tool -> Gradle -> Force refresh all linked Gradle projects)
+    @Override
+    public void create() {
+        window = new GlfwWindow(((Lwjgl3Graphics) Gdx.graphics).getWindow().getWindowHandle());
+        context = new Context(null);
+        lwjglGlfw.init(window, true, LwjglGlfw.GlfwClientApi.OpenGL);
+        imGui.styleColorsDark(null);
+    }
 
-All that remains is to initialize imgui. 
+    @Override
+    public void render() {
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-First of all, you have to create a Context object and, for example, store it in your game class.
+        lwjglGlfw.newFrame();
 
-```kotlin
-val ctx = Context()
+        imGui.begin("Demo_0", new boolean[]{true}, 0);
+        imGui.text("Hello, world!");
+        imGui.end();
+
+        imGui.showDemoWindow(new boolean[]{true});
+
+        imGui.render();
+        implGL3.renderDrawData(imGui.getDrawData());
+    }
+
+    @Override
+    public void dispose() {
+        lwjglGlfw.shutdown();
+        context.shutdown();
+    }
+}
 ```
-
-Then, add at the end of the `create` method in your game class :  
-
-> libgdx version `1.9.8` or higher is required or else `windowHandle` won't be accessible
-
-```kotlin
-LwjglGL3.init(GlfwWindow((Gdx.graphics as Lwjgl3Graphics).window.windowHandle), false)
-```
-
-
-In the `render` method: 
-
-```kotlin
-super.render()
-Gdx.gl.glClearColor(0f, 0f, 0f, 1f)
-Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT or GL20.GL_DEPTH_BUFFER_BIT)
-
-LwjglGL3.newFrame()
-
-ImGui.text("Hi")
-
-ImGui.render()
-
-if(ImGui.drawData != null)
-  LwjglGL3.renderDrawData(ImGui.drawData!!)
-```
-
-Finally, do not forget to dispose imgui in the `dispose` method:
-
-```kotlin
-LwjglGL3.shutdown()
-ctx.destroy()
-```
-
-That's all!
 
 # Using imgui image with libGDX texture
 
