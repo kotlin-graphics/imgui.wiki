@@ -23,7 +23,7 @@ subprojects {
 ```gradle
 ext {
     ...
-    imguiVersion = "v1.63-beta-03"
+    imguiVersion = "ca150b4905132dfb66e2a12cdc279e087e56d0a5"
 }
 dependencies {
     ...
