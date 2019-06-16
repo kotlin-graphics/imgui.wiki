@@ -43,6 +43,7 @@ public class MyMinecraftScreen extends Screen {
     private static ImplGlfw implGlfw;
 
     static {
+        ImguiKt.MINECRAFT_BEHAVIORS = true;
         GlfwWindow window = GlfwWindow.from(MinecraftClient.getInstance().window.getHandle());
         window.makeContextCurrent();
         new Context();
