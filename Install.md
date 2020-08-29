@@ -71,6 +71,51 @@ dependencies {
 }
 ```
 
+## Gradle composite builds
+If you want to have imgui as a git submodule to your main project and automatically chain build the dependency from your main projects gradle file this section is for you.
+
+In your project root add imgui as a [submodule](https://git-scm.com/book/en/v2/Git-Tools-Submodules):
+```
+git submodule add https://github.com/kotlin-graphics/imgui
+```
+Edit your main projects settings.gradle and add the following.
+This will allow you to use the local imgui build if the submodule is checked out and if not use imgui from the repository.
+```
+if (file('imgui/build.gradle.kts').exists()) includeBuild("imgui") {
+  dependencySubstitution { // Substitute the imgui projects you will be using, this example is for glfw
+    substitute module('com.github.kotlin-graphics.imgui:imgui-core') with project(':imgui-core')
+    substitute module('com.github.kotlin-graphics.imgui:imgui-gl') with project(':imgui-gl')
+    substitute module('com.github.kotlin-graphics.imgui:imgui-glwf') with project(':imgui-glfw')
+  }
+}
+```
+
+You will also want a well defined version for the local imgui so modify build.gradle.kts and add a version line below the group.
+In the same file comment out the `archives(dokkaJar)` artifact at the bottom to avoid spending time building html documentation.
+```
+group = "com.github.kotlin_graphics"
+version = "-SNAPSHOT"
+...
+  artifacts {
+    archives(sourceJar)
+//    archives(dokkaJar)
+  }
+```
+If you also want to avoid unnecessary plugins you can comment out maven and dokka from both plugins and allprojects but then you will also have to comment out the dokka tasks.
+
+
+To speed up gradle refresh modify imguis settings.gradle.kts and comment out the parts you don't use.
+```
+rootProject.name = "imgui"
+
+include("imgui-core", "imgui-glfw", "imgui-gl")
+//include("imgui-core", "imgui-glfw", "imgui-gl", "imgui-vk", /*"imgui-jogl",*/ "imgui-openjfx", "imgui-bgfx")
+```
+
+This should allow you to use the normal dependencies in your main project and gradle will automatically build imgui for you with your local imgui changes.
+
+When cloning your project remember to cd into the imgui submodule dir and run `git submodule init` and `git submodule update`, or it will be empty and no local build will happen.
+
 # Maven, Sbt, Leiningen, and others
 Configuring ImGui to work with other dependency resolution systems is, unfortunately, not quite as simple.
 
