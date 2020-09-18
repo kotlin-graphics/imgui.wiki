@@ -83,9 +83,9 @@ This will allow you to use the local imgui build if the submodule is checked out
 ```
 if (file('imgui/build.gradle.kts').exists()) includeBuild("imgui") {
   dependencySubstitution { // Substitute the imgui projects you will be using, this example is for glfw
-    substitute module('com.github.kotlin-graphics.imgui:imgui-core') with project(':imgui-core')
-    substitute module('com.github.kotlin-graphics.imgui:imgui-gl') with project(':imgui-gl')
-    substitute module('com.github.kotlin-graphics.imgui:imgui-glwf') with project(':imgui-glfw')
+    substitute module('com.github.kotlin-graphics.imgui:core') with project(':core')
+    substitute module('com.github.kotlin-graphics.imgui:gl') with project(':gl')
+    substitute module('com.github.kotlin-graphics.imgui:glwf') with project(':glfw')
   }
 }
 ```
@@ -108,8 +108,8 @@ To speed up gradle refresh modify imguis settings.gradle.kts and comment out the
 ```
 rootProject.name = "imgui"
 
-include("imgui-core", "imgui-glfw", "imgui-gl")
-//include("imgui-core", "imgui-glfw", "imgui-gl", "imgui-vk", /*"imgui-jogl",*/ "imgui-openjfx", "imgui-bgfx")
+include("core", "glfw", "gl")
+//include("core", "glfw", "gl", "vk", /*"jogl",*/ "openjfx", "bgfx")
 ```
 
 This should allow you to use the normal dependencies in your main project and gradle will automatically build imgui for you with your local imgui changes.
